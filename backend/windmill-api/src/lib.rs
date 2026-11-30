@@ -66,6 +66,7 @@ use windmill_common::{utils::GIT_VERSION, INSTANCE_NAME};
 use crate::scim_oss::has_scim_token;
 use windmill_common::error::AppError;
 
+mod admin_reliance;
 mod ai;
 #[cfg(feature = "private")]
 mod ai_free_tier_ee;
@@ -446,6 +447,8 @@ pub async fn run_server(
 ) -> anyhow::Result<()> {
     let user_db = UserDB::new(db.clone());
 
+    windmill_common::client_ip::init(killpill_rx.resubscribe()).await;
+
     for x in [&*HUB_CACHE_DIR] {
         DirBuilder::new()
             .recursive(true)
@@ -477,6 +480,7 @@ pub async fn run_server(
         .layer(Extension(auth_cache.clone()))
         .layer(Extension(job_index_reader))
         .layer(Extension(log_index_reader))
+        .layer(axum::middleware::from_fn(admin_reliance::hint_withheld_admin))
         // .layer(Extension(index_writer))
         .layer(axum::middleware::from_fn(session_hint::mirror_session_cookie))
         .layer(CookieManagerLayer::new())
@@ -1431,9 +1435,9 @@ async fn git_v() -> String {
     format!("CE {GIT_VERSION}")
 }
 
-/// The caller's address as every IP check sees it, so a device can learn what to put in a token's
-/// allowed IPs, and an admin can tell a proxy missing from `TRUSTED_PROXIES` (its own address
-/// comes back). Unauthenticated: it tells the caller only where it is calling from.
+/// The caller's address as token IP allowlists see it, so a device can learn what to put in a
+/// token's allowed IPs, and an admin can tell a proxy missing from `TRUSTED_PROXIES` (its own
+/// address comes back). Unauthenticated: it tells the caller only where it is calling from.
 async fn client_ip(
     windmill_common::client_ip::ClientIp(ip): windmill_common::client_ip::ClientIp,
 ) -> String {

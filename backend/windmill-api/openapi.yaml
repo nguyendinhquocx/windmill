@@ -1,7 +1,7 @@
 openapi: "3.0.3"
 
 info:
-  version: 1.891.0
+  version: 1.894.1
   title: Windmill API
 
   contact:
@@ -2286,6 +2286,29 @@ paths:
           content:
             application/json:
               schema: {}
+
+  /settings/client_ip_trust:
+    get:
+      summary: whether a whole private range is trusted as proxies
+      description: |
+        Any signed-in user. True while a whole private range is trusted as proxies (the default
+        with nothing configured, `private`, or a range such as 10.0.0.0/8): a host on the
+        instance's private network can then claim an address a token's allowlist accepts.
+      operationId: getClientIpTrust
+      tags:
+        - setting
+      responses:
+        "200":
+          description: whether a whole private range is trusted as proxies
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  private_ranges_trusted:
+                    type: boolean
+                required:
+                  - private_ranges_trusted
 
   /settings/client_ip_diagnostics:
     get:
@@ -17801,6 +17824,7 @@ paths:
           in: query
           schema:
             type: string
+        - $ref: "#/components/parameters/TablePreviewFilters"
         - $ref: "#/components/parameters/S3Sig"
         - $ref: "#/components/parameters/S3Exp"
       responses:
@@ -17855,6 +17879,8 @@ paths:
           in: query
           schema:
             type: string
+        - $ref: "#/components/parameters/TablePreviewCsvHasHeader"
+        - $ref: "#/components/parameters/TablePreviewFilters"
         - $ref: "#/components/parameters/S3Sig"
         - $ref: "#/components/parameters/S3Exp"
       responses:
@@ -17889,6 +17915,12 @@ paths:
           in: query
           schema:
             type: string
+        - name: csv_separator
+          in: query
+          schema:
+            type: string
+        - $ref: "#/components/parameters/TablePreviewCsvHasHeader"
+        - $ref: "#/components/parameters/TablePreviewFilters"
         - $ref: "#/components/parameters/S3Sig"
         - $ref: "#/components/parameters/S3Exp"
       responses:
@@ -20234,6 +20266,64 @@ paths:
           content:
             application/json:
               schema: {}
+
+  /w/{workspace}/jobs_u/completed/get_result_shape/{id}:
+    get:
+      summary: get the outline of a completed job's result
+      description: |
+        The JSON length and keys of a completed job's result, or of the value at `json_path`
+        in it, and the same for each of the first 100 elements of a list. Lets a viewer offer
+        the parts of a result too large to send inline without reading all of it.
+      operationId: getCompletedJobResultShape
+      tags:
+        - job
+      parameters:
+        - $ref: "#/components/parameters/WorkspaceId"
+        - $ref: "#/components/parameters/JobId"
+        - name: json_path
+          description: dot-separated path into the result, as for getCompletedJobResult
+          in: query
+          schema:
+            type: string
+      responses:
+        "200":
+          description: result outline
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  type:
+                    type: string
+                    description: the JSON type of the value (object, array, string, ...)
+                  length:
+                    type: integer
+                    description: characters in the value's JSON text
+                  keys:
+                    type: array
+                    description: up to 20 of the keys, for an object
+                    items:
+                      type: string
+                  item_count:
+                    type: integer
+                    description: the number of elements, for a list
+                  items:
+                    type: array
+                    description: the first 100 elements, for a list
+                    items:
+                      type: object
+                      properties:
+                        length:
+                          type: integer
+                        keys:
+                          type: array
+                          items:
+                            type: string
+                      required:
+                        - length
+                required:
+                  - type
+                  - length
 
   /w/{workspace}/jobs_u/completed/get_result_maybe/{id}:
     get:
@@ -30606,9 +30696,10 @@ components:
       name: filters
       description: >
         JSON object, column name to filter. A number column takes an optional comparison
-        operator and a number (`>=10`), a boolean column a boolean, and any other column a
-        case-insensitive substring, or `=value` for an exact match. A `search_term` without
-        a `search_col` matches any column, case-insensitively.
+        operator and a number (`>=10`), a boolean column `true` or `false` (a boolean or that
+        string), and any other column a case-insensitive substring, or `=value` for an exact
+        match. Any other value on a boolean column, or an unknown column, is a 400. A
+        `search_term` without a `search_col` matches any column, case-insensitively.
       in: query
       schema:
         type: string
@@ -35198,6 +35289,9 @@ components:
           description: as token IP allowlists see it
         trusted_proxies_set:
           type: boolean
+        private_ranges_trusted:
+          type: boolean
+          description: a whole private range is trusted, so any host on the private network can name its own client address
         client_ip_header:
           type: string
           nullable: true
@@ -35208,6 +35302,37 @@ components:
           allOf:
             - $ref: "#/components/schemas/ClientIpTrustView"
           nullable: true
+        configuration:
+          description: what the trust is built from; a value whose environment variable is set cannot be changed from the settings
+          type: object
+          properties:
+            trusted_proxies:
+              type: object
+              properties:
+                value:
+                  type: string
+                  nullable: true
+                from_env:
+                  type: boolean
+              required: [from_env]
+            trust_cloudflare:
+              type: object
+              properties:
+                value:
+                  type: boolean
+                from_env:
+                  type: boolean
+              required: [value, from_env]
+            client_ip_header:
+              type: object
+              properties:
+                value:
+                  type: string
+                  nullable: true
+                from_env:
+                  type: boolean
+              required: [from_env]
+          required: [trusted_proxies, trust_cloudflare, client_ip_header]
         forwarders:
           type: array
           items:
@@ -35230,6 +35355,8 @@ components:
               - requests
       required:
         - trusted_proxies_set
+        - private_ranges_trusted
+        - configuration
         - enforced
         - forwarders
 

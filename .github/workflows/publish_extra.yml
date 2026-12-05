@@ -85,8 +85,6 @@ jobs:
   publish_extra:
     needs: [sleep, test_extra]
     runs-on: ubicloud-standard-8
-    outputs:
-      digest: ${{ steps.docker_build.outputs.digest }}
     steps:
       - uses: actions/checkout@v4
         with:

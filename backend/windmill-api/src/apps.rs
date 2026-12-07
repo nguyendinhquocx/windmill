@@ -65,10 +65,10 @@ use windmill_common::{
     },
     auth::{APP_EMBED_TOKEN_LABEL_PREFIX, RAW_APP_SDK_TOKEN_LABEL_PREFIX, TOKEN_PREFIX_LEN},
     cache,
-    db::UserDB,
+    db::{UserDB, UserDbWithAuthed},
     error::{to_anyhow, Error, JsonResult, Result},
     jobs::{
-        normalize_nul_in_args, resolve_delete_after_secs, runnable_ref_to_payload,
+        normalize_nul_in_args, resolve_delete_after_secs, runnable_ref_to_payload_with_rls,
         sanitize_untrusted_args, schedule_job_deletion, JobPayload, JobTriggerKind, RawCode,
         RunOrigin,
     },
@@ -2934,7 +2934,7 @@ async fn list_paths_from_workspace_runnable(
     Path((w_id, runnable_kind, path)): Path<(String, RunnableKind, StripPath)>,
 ) -> JsonResult<Vec<String>> {
     let mut tx = user_db.begin(&authed).await?;
-    let runnables = sqlx::query_scalar!(
+    let mut runnables = sqlx::query_scalar!(
         r#"SELECT a.path
             FROM workspace_runnable_dependencies wru 
             JOIN app a
@@ -2947,6 +2947,8 @@ async fn list_paths_from_workspace_runnable(
     .fetch_all(&mut *tx)
     .await?;
     tx.commit().await?;
+    let allowed = build_scope_path_predicate(&authed, "apps", "read");
+    runnables.retain(|p| allowed(p));
     Ok(Json(runnables))
 }
 
@@ -5425,16 +5427,25 @@ async fn execute_component(
             }
             // flow or script:
             (Some(runnable), None, None) => {
-                let origin = match opt_authed.as_ref() {
-                    Some(viewer) if caller_named_path => RunOrigin::NamedBy(viewer.to_authed_ref()),
+                let viewer = match opt_authed.as_ref() {
+                    Some(viewer) if caller_named_path => Some(viewer.to_authed_ref()),
                     None if caller_named_path => {
                         return Err(Error::NotAuthorized(
                             "Required to be authed in viewer mode".to_string(),
                         ))
                     }
-                    _ => RunOrigin::Deployed,
+                    _ => None,
                 };
-                runnable_ref_to_payload(&runnable, origin, &db, &w_id).await?
+                // A path the caller named is read through their RLS, as `/jobs/run/p` reads it:
+                // the app's policy vouches only for the runnables it declares.
+                let (origin, db_authed) = match viewer.as_ref() {
+                    Some(viewer) => (
+                        RunOrigin::NamedBy(viewer.clone()),
+                        Some(UserDbWithAuthed { db: user_db.clone(), authed: viewer }),
+                    ),
+                    None => (RunOrigin::Deployed, None),
+                };
+                runnable_ref_to_payload_with_rls(&runnable, origin, db_authed, &db, &w_id).await?
             }
             // inline script: "preview" mode, or run mode without an entry in the
             // `app_script` table (legacy `rawscript/<sha>`-keyed triggerables).
@@ -6918,12 +6929,15 @@ async fn get_on_behalf_of(policy: &Policy, w_id: &str, db: &DB) -> Result<(Strin
 }
 
 async fn exists_app(
+    authed: ApiAuthed,
     Extension(db): Extension<DB>,
     Path((w_id, path)): Path<(String, StripPath)>,
 ) -> JsonResult<bool> {
+    let path = path.to_path();
+    check_scopes(&authed, || format!("apps:read:{}", path))?;
     let exists = sqlx::query_scalar!(
         "SELECT EXISTS(SELECT 1 FROM app WHERE path = $1 AND workspace_id = $2)",
-        path.to_path(),
+        path,
         w_id
     )
     .fetch_one(&db)

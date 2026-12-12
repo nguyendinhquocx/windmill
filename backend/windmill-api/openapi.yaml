@@ -1,7 +1,7 @@
 openapi: "3.0.3"
 
 info:
-  version: 1.907.0
+  version: 1.908.1
   title: Windmill API
 
   contact:
@@ -14222,6 +14222,13 @@ paths:
         - job
       parameters:
         - $ref: "#/components/parameters/WorkspaceId"
+        - name: all
+          in: query
+          description: >
+            also list approval steps not set to show on Home (by default only those with
+            `show_on_home` are listed)
+          schema:
+            type: boolean
       responses:
         "200":
           description: runs waiting for the caller's approval
@@ -14255,6 +14262,9 @@ paths:
                           type: string
                         step_summary:
                           type: string
+                        step_id:
+                          type: string
+                          description: the approval step's id in the flow of `job_id`
                         started_by:
                           type: string
                         created_at:
@@ -17709,12 +17719,15 @@ paths:
               properties:
                 app:
                   type: object
+                  required:
+                    - value
                   properties:
                     path:
                       type: string
                     summary:
                       type: string
-                    value: {}
+                    value:
+                      description: "The new version's value. Required: js and css are stored under the version this update creates. Change only metadata through updateApp."
                     policy:
                       $ref: "#/components/schemas/Policy"
                     deployment_message:
@@ -41423,7 +41436,7 @@ components:
           nullable: true
           description: >
             Set when the app runs with this viewer's session and the viewer did
-            not deploy its live version: 1.907.0
+            not deploy its live version: 1.908.1
             its code runs, or to open it isolated.
           properties:
             version:

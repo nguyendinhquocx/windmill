@@ -1,6 +1,6 @@
 [package]
 name = "windmill"
-version = "1.908.1"
+version = "1.909.0"
 authors.workspace = true
 edition.workspace = true
 
@@ -88,7 +88,7 @@ members = [
 exclude = ["./windmill-duckdb-ffi-internal", "./parsers/windmill-parser-wasm"]
 
 [workspace.package]
-version = "1.908.1"
+version = "1.909.0"
 authors = ["Ruben Fiszel <ruben@windmill.dev>"]
 edition = "2021"
 
@@ -111,6 +111,11 @@ debug = false
 # The expression parser's fallback call chain exhausts worker stacks without optimization.
 [profile.dev.package.php-parser-rs]
 opt-level = 1
+
+# The parser limit tests bisect over sources of up to 8 MB with this crate's scanners; unoptimized
+# they took ~10 minutes of the backend test suite.
+[profile.dev.package.windmill-parser]
+opt-level = 3
 
 [profile.release]
 lto = "thin"

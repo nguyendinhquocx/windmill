@@ -4,17 +4,12 @@ on:
   push:
     paths:
       - 'backend/windmill-api/openapi*'
-      - '.github/workflows/validate-openapi.yml'
   pull_request:
     paths:
       - 'backend/windmill-api/openapi*'
-      - '.github/workflows/validate-openapi.yml'
 jobs:
   validate:
     runs-on: ubuntu-latest
-    env:
-      GENERATOR_VERSION: 7.28.0
-      GENERATOR_JAR: ${{ github.workspace }}/.openapi-generator/openapi-generator-cli.jar
     steps:
       - name: Checkout code
         uses: actions/checkout@v4
@@ -22,23 +17,18 @@ jobs:
       - name: Set up Node.js
         uses: actions/setup-node@v4
         with:
-          path: .openapi-generator
-          key: openapi-generator-cli-${{ env.GENERATOR_VERSION }}
+          node-version: '20'
 
-      - name: Download openapi-generator jar
-        if: steps.jar-cache.outputs.cache-hit != 'true'
-        run: |
-          mkdir -p "$(dirname "$GENERATOR_JAR")"
-          curl -fsSL --retry 8 --retry-all-errors --retry-delay 15 --retry-max-time 300 \
-            -o "$GENERATOR_JAR" \
-            "https://repo1.maven.org/maven2/org/openapitools/openapi-generator-cli/${GENERATOR_VERSION}/openapi-generator-cli-${GENERATOR_VERSION}.jar"
+      - name: Install openapi-generator-cli
+        run: npm install @openapitools/openapi-generator-cli -g
 
       - name: Validate openapi.yaml
-        run: java -jar "$GENERATOR_JAR" validate -i backend/windmill-api/openapi.yaml
+        run: npx @openapitools/openapi-generator-cli validate -i backend/windmill-api/openapi.yaml
 
       - name: Validate openapi-deref.json
-        run: java -jar "$GENERATOR_JAR" validate -i backend/windmill-api/openapi-deref.json
+        run: npx @openapitools/openapi-generator-cli validate -i backend/windmill-api/openapi-deref.json
 
       # Does not work well with dereferenced yaml
       # - name: Validate openapi-deref.yaml
-      #   run: java -jar "$GENERATOR_JAR" validate -i backend/windmill-api/openapi-deref.yaml
+      #   run: npx @openapitools/openapi-generator-cli validate -i backend/windmill-api/openapi-deref.yaml
+

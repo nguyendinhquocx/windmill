@@ -1,5 +1,33 @@
 # Changelog
 
+## [1.917.0](https://github.com/windmill-labs/windmill/compare/v1.916.0...v1.917.0) (2026-12-19)
+
+
+### Features
+
+* add a bun production mode behind an instance setting, //prod and //dev ([#13336](https://github.com/windmill-labs/windmill/issues/13336)) ([d382703](https://github.com/windmill-labs/windmill/commit/d382703a129138a342a543cfc95f37e374006ab6))
+* run bun scripts compiled ahead of time with //aot ([#13331](https://github.com/windmill-labs/windmill/issues/13331)) ([74a39c9](https://github.com/windmill-labs/windmill/commit/74a39c9364c6db2d7e2af831f09461aff7d2057e))
+
+
+### Bug Fixes
+
+* back-compat for agent workers registered before suffix normalization ([#13338](https://github.com/windmill-labs/windmill/issues/13338)) ([7459aa3](https://github.com/windmill-labs/windmill/commit/7459aa399b11027d5f4db97a175dc5433944f6fe))
+
+## [1.916.0](https://github.com/windmill-labs/windmill/compare/v1.915.1...v1.916.0) (2026-12-19)
+
+
+### Features
+
+* upgrade bun to 1.5.0 ([#13335](https://github.com/windmill-labs/windmill/issues/13335)) ([53327d3](https://github.com/windmill-labs/windmill/commit/53327d3ed19f45341c45f0a66c5d8ccb2707e6a7))
+
+## [1.915.1](https://github.com/windmill-labs/windmill/compare/v1.915.0...v1.915.1) (2026-12-19)
+
+
+### Bug Fixes
+
+* consistent response for unknown workspaces on public app routes ([#13328](https://github.com/windmill-labs/windmill/issues/13328)) ([b387e16](https://github.com/windmill-labs/windmill/commit/b387e16f1dcb0bc3883074fe0ef72b7d517b32ee))
+* rate limit sign-in endpoints and stop reset leaking accounts ([#13333](https://github.com/windmill-labs/windmill/issues/13333)) ([7ac07c7](https://github.com/windmill-labs/windmill/commit/7ac07c7d4f1ebd656efaedc4e2284693dc24526e))
+
 ## [1.915.0](https://github.com/windmill-labs/windmill/compare/v1.914.0...v1.915.0) (2026-12-18)
 
 

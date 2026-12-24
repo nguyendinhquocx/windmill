@@ -5047,11 +5047,14 @@ def get_client() -> httpx.Client
 #     retry_transient: Retry on 429 and 502-504 with exponential backoff, honoring
 #         Retry-After. Pass False for an endpoint with a side effect.
 #     retry_budget: Most seconds to spend sleeping between retries (at most 15)
+#     deadline: time.monotonic() value no attempt or retry sleep starts past. Each attempt
+#         gets the time left as its httpx timeout, which applies to each network
+#         operation: a response already arriving in chunks may finish later
 #     **kwargs: Additional arguments passed to httpx.get
 # 
 # Returns:
 #     HTTP response object
-def get(endpoint, raise_for_status = True, *, retry_transient: bool = True, retry_budget: float | None = None, **kwargs) -> httpx.Response
+def get(endpoint, raise_for_status = True, *, retry_transient: bool = True, retry_budget: float | None = None, deadline: float | None = None, **kwargs) -> httpx.Response
 
 # Make an HTTP POST request to the Windmill API.
 # 
@@ -7656,7 +7659,7 @@ or an image, inline as a PNG, JPEG or WebP data URL of at most 64 KB (SVG is ref
 
 New apps always run isolated, full-code and low-code alike: the frontend is isolated from the viewer's own Windmill session and reaches Windmill only through its backend runnables, plus whatever frontend API scopes the app declares, which each viewer approves before the app runs (a low-code app reaches it through its components). Only an app that was not isolated when this rule came in may turn isolation off; its frontend then runs with the viewer's full session. The scopes are \`jobs:run\`, \`jobs:read\`, \`resources:read\`, \`variables:read\`, \`flow_conversations:read\` and \`flow_conversations:write\`; grant only the ones the frontend calls. The viewer's identity needs no scope: it is in \`window.ctx\`, and whoami works with any of them.
 
-Inside the sandbox, IndexedDB is unavailable, third-party sign-in and OAuth redirects fail, and requests to other services carry \`Origin: null\`, which an API that checks the origin rejects. Work around these first: call the service from a backend runnable, keep state in a data table or \`localStorage\`, or grant the frontend API scope the code needs. Web Workers work, including those started from \`blob:\` URLs (as MapLibre does), but \`SharedWorker\` throws in Chrome and Firefox, and a module worker started from a \`blob:\` URL cannot resolve relative imports: use absolute URLs there. A new app cannot turn isolation off. For an older app, suggest turning it off only when none of that works, and say plainly that it is a security risk: the app's code, and any XSS bug in it, then runs with the full Windmill permissions of everyone who opens the app.
+Inside the sandbox, IndexedDB is unavailable, third-party sign-in and OAuth redirects fail, and requests to other services carry \`Origin: null\`, which an API that checks the origin rejects. Work around these first: call the service from a backend runnable, keep state in a data table or \`localStorage\`, or grant the frontend API scope the code needs. Web Workers work, including those started from \`blob:\` URLs (as MapLibre does), but \`SharedWorker\` throws in Chrome and Firefox, and a module worker started from a \`blob:\` URL cannot resolve relative imports: use absolute URLs there. The file pickers (\`showOpenFilePicker\`, \`showSaveFilePicker\`, \`showDirectoryPicker\`) work in browsers that have them, though not in a preview opened in its own window, and so do notifications (\`new Notification(...)\`, without an icon). Geolocation, screen wake lock, Web Serial, WebUSB and WebHID work too, behind the browser's own prompts. The camera and microphone (\`navigator.mediaDevices.getUserMedia\`) work, and barcode libraries built on them too; the video is re-encoded on its way into the sandbox, so ask for the resolution the app needs. For a single photo, \`<input type="file" accept="image/*" capture>\` opens the camera on phones. A new app cannot turn isolation off. For an older app, suggest turning it off only when none of that works, and say plainly that it is a security risk: the app's code, and any XSS bug in it, then runs with the full Windmill permissions of everyone who opens the app.
 In \`raw_app.yaml\`:
 
 \`\`\`yaml

@@ -55,7 +55,7 @@
 	import StepPickerRow from './StepPickerRow.svelte'
 	import StepPickerSkeleton from './StepPickerSkeleton.svelte'
 	import HubScriptSuggestion from './HubScriptSuggestion.svelte'
-	import HubApproval from './HubApproval.svelte'
+	import HubTextSearchNotice from './HubTextSearchNotice.svelte'
 	import { Circle, ExternalLink } from 'lucide-svelte'
 	import { usePromise } from '$lib/svelte5Utils.svelte'
 	import { hubBaseUrlStore, superadmin, userStore } from '$lib/stores'
@@ -110,8 +110,13 @@
 	const suggestIntegration = $derived(browsing && (kind === 'script' || kind === 'trigger'))
 	// Windmill's own scripts are not tied to one outside app, so a plain step's Integrations page
 	// leaves Windmill out. Approval and error handler pickers list it: there its scripts (resume
-	// endpoints, error logging) are the usual choice.
-	const appNames = $derived(query || kind !== 'script' ? catalog.names : catalog.defaultNames)
+	// endpoints, error logging) are the usual choice. So does a private hub that files all its
+	// scripts under it, which would otherwise read as empty.
+	const appNames = $derived(
+		query || kind !== 'script' || !catalog.defaultNames.length
+			? catalog.names
+			: catalog.defaultNames
+	)
 	const apps = $derived(
 		appNames.map((name) => {
 			const title = integrationDisplayName(name)
@@ -259,13 +264,8 @@
 
 {#if browsing || (!app && query && matches.length)}
 	{#if approvalHome || !browsing || (showCatalogStatus && visibleApps.length)}
-		<h3
-			class="h-6 shrink-0 px-3 flex items-center justify-between text-xs font-normal text-secondary"
-		>
+		<h3 class="h-6 shrink-0 px-3 flex items-center text-xs font-normal text-secondary">
 			{browsing ? 'Integrations' : 'Matching integrations'}
-			{#if showCatalogStatus && visibleApps.length}
-				<HubApproval compact={appMode} />
-			{/if}
 		</h3>
 	{/if}
 	{#each visibleApps as { name, title } (name)}
@@ -282,7 +282,9 @@
 		{#if browsing && pending}
 			<StepPickerSkeleton label="Loading integrations" compact={approvalHome} />
 		{:else if browsing && catalog.status === 'ok'}
-			<div class="text-xs text-secondary p-2">No matching integrations.</div>
+			<div class="text-xs text-secondary p-2">
+				No {resultKind} available {catalog.picks.allowed ? 'for your role' : 'on the Hub'}.
+			</div>
 		{/if}
 	{/each}
 	{#if suggestIntegration && !pending && customUi?.suggestIntegration !== false}
@@ -300,16 +302,16 @@
 	{/if}
 {/if}
 {#if !browsing}
-	{#each groups as group, i (group.kind)}
+	{#if searchText && results.value && (!mixed || items.length)}
+		<HubTextSearchNotice class="h-6 shrink-0 px-3" />
+	{/if}
+	{#each groups as group (group.kind)}
 		{@const grouped = groups.length > 1 || group.kind !== kind}
 		{#if grouped || (!app && query)}
 			<div
-				class="h-6 shrink-0 px-3 flex items-center justify-between text-xs font-normal text-secondary [@media(max-height:544px)]:h-4"
+				class="h-6 shrink-0 px-3 flex items-center text-xs font-normal text-secondary [@media(max-height:544px)]:h-4"
 			>
 				{grouped ? headings[group.kind] : `Integration ${resultKind}`}
-				{#if showCatalogStatus && !visibleApps.length && i === 0}
-					<HubApproval compact={appMode} />
-				{/if}
 			</div>
 		{/if}
 		{@render rows(group)}

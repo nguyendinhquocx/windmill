@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { aiSandboxes } from '$lib/components/aiSandboxes'
 	import { createEventDispatcher, getContext, type Component, type Snippet } from 'svelte'
 	import { Circle, ExternalLink } from 'lucide-svelte'
 
@@ -15,7 +16,6 @@
 	import GenAiQuick from './GenAiQuick.svelte'
 	import FlowScriptPickerQuick from '../pickers/FlowScriptPickerQuick.svelte'
 	import StepPickerRow from '../pickers/StepPickerRow.svelte'
-	import HubApproval from '../pickers/HubApproval.svelte'
 	import QuickAccessRow from '../pickers/QuickAccessRow.svelte'
 	import WorkspaceScriptPickerQuick, {
 		type WorkspaceAgents
@@ -233,10 +233,6 @@
 			(selectedKind === 'script' || selectedKind === 'trigger')
 	)
 	const aiSandboxHeading = 'AI Sandbox'
-	const aiSandboxes = [
-		{ label: 'Claude Code', subkind: 'claudesandbox' },
-		{ label: 'Pi', subkind: 'pisandbox' }
-	] as const
 	// A query matching the heading keeps every sandbox, otherwise only the ones it names.
 	const matchingAiSandboxes = $derived.by(() => {
 		const matches = (term: string) => {
@@ -282,7 +278,6 @@
 {#snippet integrationIcons()}
 	{@const total = catalog.defaultNames.length}
 	{#if total}
-		<HubApproval compact />
 		<span class="sr-only">{integrationSummary}</span>
 		<span
 			aria-hidden="true"

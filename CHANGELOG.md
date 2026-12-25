@@ -1,5 +1,42 @@
 # Changelog
 
+## [1.921.1](https://github.com/windmill-labs/windmill/compare/v1.921.0...v1.921.1) (2026-12-25)
+
+
+### Bug Fixes
+
+* install Claude Code on first use instead of shipping it ([#13446](https://github.com/windmill-labs/windmill/issues/13446)) ([250ac8b](https://github.com/windmill-labs/windmill/commit/250ac8bb1ea598a6fbef68566ca7612586b5600e))
+
+## [1.921.0](https://github.com/windmill-labs/windmill/compare/v1.920.0...v1.921.0) (2026-12-25)
+
+
+### Features
+
+* Codex and OpenCode templates, and more agents for bin: ([#13433](https://github.com/windmill-labs/windmill/issues/13433)) ([dd6f72a](https://github.com/windmill-labs/windmill/commit/dd6f72a8da592c69d2115a2cab8a799d5e1a14ac))
+* install command-line tools once per worker with bin: ([#13440](https://github.com/windmill-labs/windmill/issues/13440)) ([9df4eb0](https://github.com/windmill-labs/windmill/commit/9df4eb0afe205f50a74203f909fcd464e58a3671))
+
+
+### Bug Fixes
+
+* group other users' spaces in the flow workspace picker ([#13437](https://github.com/windmill-labs/windmill/issues/13437)) ([bcc461e](https://github.com/windmill-labs/windmill/commit/bcc461e773c4bf8eee5bbbb55bc447a53b13df07))
+* list instance groups relevant to the caller's workspaces ([#13438](https://github.com/windmill-labs/windmill/issues/13438)) ([d494154](https://github.com/windmill-labs/windmill/commit/d49415428082ef154872d0bd8b70caa9e5875860))
+* tell an expired service log file from an unreachable host ([#13434](https://github.com/windmill-labs/windmill/issues/13434)) ([154d534](https://github.com/windmill-labs/windmill/commit/154d5346cb8c3a16f34ec30c7406997b44dcf717))
+
+## [1.920.0](https://github.com/windmill-labs/windmill/compare/v1.919.1...v1.920.0) (2026-12-25)
+
+
+### Features
+
+* **cli:** warn in wmill lint about YAML comments sync drops ([#13425](https://github.com/windmill-labs/windmill/issues/13425)) ([cd60695](https://github.com/windmill-labs/windmill/commit/cd6069587f06f874dc2ab51175248ad8504657e3))
+* reorder flow insert menu and expand short submenus ([#13431](https://github.com/windmill-labs/windmill/issues/13431)) ([3c2af3a](https://github.com/windmill-labs/windmill/commit/3c2af3a6d46ddfe57c9ab33957a3268440fb429f))
+
+
+### Bug Fixes
+
+* **cli:** keep the checkout's inline script names on sync pull ([#13420](https://github.com/windmill-labs/windmill/issues/13420)) ([be4474b](https://github.com/windmill-labs/windmill/commit/be4474ba0ac5627ffdffb0f00ed9a887121ded23))
+* **cli:** leave a fork's custom-path files to its parent ([#13428](https://github.com/windmill-labs/windmill/issues/13428)) ([1f84a39](https://github.com/windmill-labs/windmill/commit/1f84a39708b339d1e2d2955261e95151bd2c30a7))
+* search hub scripts by text when embeddings are unavailable ([#13430](https://github.com/windmill-labs/windmill/issues/13430)) ([edad25e](https://github.com/windmill-labs/windmill/commit/edad25e7f8c1c26f6ab03a4ed5519fedfa87113e))
+
 ## [1.919.1](https://github.com/windmill-labs/windmill/compare/v1.919.0...v1.919.1) (2026-12-24)
 
 

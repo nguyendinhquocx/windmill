@@ -25,10 +25,12 @@
 		selected?: boolean
 		hint?: string | Snippet
 		chevron?: boolean
+		expanded?: boolean
+		nested?: boolean
 		onSelect: () => void
 	}
 
-	let { label, selected, hint, chevron, onSelect }: Props = $props()
+	let { label, selected, hint, chevron, expanded, nested, onSelect }: Props = $props()
 
 	interface IconConfig {
 		icon: ComponentType
@@ -122,6 +124,16 @@
 			iconClass: 'text-ai',
 			description: 'Run Claude Code in a sandbox with your own instructions and skills.'
 		},
+		Codex: {
+			icon: BotIcon,
+			iconClass: 'text-ai',
+			description: 'Run OpenAI Codex in a sandbox with your own instructions and skills.'
+		},
+		OpenCode: {
+			icon: BotIcon,
+			iconClass: 'text-ai',
+			description: 'Run OpenCode in a sandbox with your own instructions and skills.'
+		},
 		Pi: {
 			icon: BotIcon,
 			iconClass: 'text-ai',
@@ -148,6 +160,8 @@
 	{selected}
 	{onSelect}
 	page={chevron}
+	{expanded}
+	{nested}
 	description={config?.description}
 	icon={{ icon: config?.icon, classes: config?.iconClass }}
 />

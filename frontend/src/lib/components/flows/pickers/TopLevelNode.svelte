@@ -13,6 +13,7 @@
 		Puzzle,
 		Repeat,
 		Scale,
+		ShieldAlert,
 		Square,
 		SquareTerminal,
 		Zap
@@ -40,13 +41,17 @@
 			icon: Puzzle,
 			description: 'Browse integrations to send a message, upload a file or call an API.'
 		},
+		'Hub flows': {
+			icon: BarsStaggered as unknown as ComponentType,
+			description: 'Add a ready-made flow from the Hub.'
+		},
 		'New script': {
 			icon: Code,
-			description: 'Choose a language and write a script directly in this flow.'
+			description: 'Choose a language and write an inline script.'
 		},
 		Workspace: {
 			icon: Building,
-			description: 'Reuse a deployed step from this workspace.'
+			description: 'Reuse an item from this workspace.'
 		},
 		'Workspace scripts': {
 			icon: Code,
@@ -59,6 +64,11 @@
 		Branches: {
 			icon: GitBranch,
 			description: 'Choose one branch based on a condition or run all branches.'
+		},
+		'Try/catch': {
+			icon: ShieldAlert,
+			description:
+				'Run steps and, if one of them fails, run other steps to handle the error instead of failing the flow.'
 		},
 		Triggers: {
 			icon: Zap,
